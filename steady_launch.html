@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steady — Show up. Every day.</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1B2D24;
+    --grove: #2D5A3D;
+    --leaf: #4CAF82;
+    --mist: #E8F5E0;
+    --fog: #F5F7F2;
+    --ember: #F4A824;
+    --rust: #E53935;
+    --stone: #6B7A6E;
+    --pebble: #E2EAE4;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--fog);
+    color: var(--forest);
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--forest);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(76,175,130,0.12) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .logo-mark {
+    position: relative;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .logo-mark svg {
+    width: 72px;
+    height: 72px;
+    filter: drop-shadow(0 8px 24px rgba(76,175,130,0.3));
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(76,175,130,0.15);
+    border: 1px solid rgba(76,175,130,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--leaf);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+
+  .hero-badge span {
+    width: 6px;
+    height: 6px;
+    background: var(--leaf);
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+
+  .hero-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -3px;
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 8px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .hero-title .accent {
+    color: var(--leaf);
+  }
+
+  .hero-tagline {
+    font-family: 'Lora', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-style: italic;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+
+  .hero-desc strong {
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--leaf);
+    color: var(--forest);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 16px 32px;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 32px rgba(76,175,130,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(76,175,130,0.4);
+  }
+
+  .btn-primary svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .install-note {
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.3);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    animation: fadeUp 1s ease 0.8s both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    animation: scrollLine 2s ease infinite;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--grove);
+    padding: 20px 24px;
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -1px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* SECTION */
+  section {
+    padding: 80px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--leaf);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 24px;
+    height: 2px;
+    background: var(--leaf);
+    border-radius: 1px;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 16px;
+    color: var(--stone);
+    line-height: 1.7;
+    max-width: 560px;
+    margin-bottom: 56px;
+  }
+
+  /* PROBLEM SECTION */
+  .problem {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 48px;
+    margin: 0 auto;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .problem { grid-template-columns: 1fr; padding: 32px 24px; }
+  }
+
+  .problem-text h2 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .problem-text p {
+    font-size: 15px;
+    color: var(--stone);
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+
+  .problem-text p strong {
+    color: var(--forest);
+  }
+
+  .problem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .problem-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--fog);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--forest);
+    line-height: 1.5;
+  }
+
+  .problem-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    border: 1px solid var(--pebble);
+  }
+
+  .feature-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--leaf);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .feature-card:hover::before {
+    opacity: 1;
+  }
+
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    background: var(--mist);
+  }
+
+  .feature-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    color: var(--stone);
+    line-height: 1.7;
+  }
+
+  .feature-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--grove);
+    background: var(--mist);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* PHILOSOPHY */
+  .philosophy {
+    background: var(--forest);
+    border-radius: 24px;
+    padding: 64px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .philosophy-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .philosophy h2 {
+    font-family: 'Lora', serif;
+    font-size: clamp(24px, 4vw, 40px);
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .philosophy h2 em {
+    color: var(--leaf);
+    font-style: normal;
+  }
+
+  .philosophy-items {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .phil-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .phil-num {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--leaf);
+    letter-spacing: -2px;
+  }
+
+  .phil-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* HOW TO INSTALL */
+  .install-section {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 48px;
+    max-width: 960px;
+    margin: 0 auto;
+    border: 1px solid var(--pebble);
+  }
+
+  .install-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 32px;
+  }
+
+  .install-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--fog);
+    position: relative;
+  }
+
+  .install-step:last-child {
+    border-bottom: none;
+  }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    background: var(--forest);
+    color: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-content h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    font-size: 13px;
+    color: var(--stone);
+    line-height: 1.6;
+  }
+
+  .step-content code {
+    display: inline-block;
+    background: var(--fog);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--forest);
+    margin-top: 4px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--forest);
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .footer-logo svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .footer-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+
+  .footer-tagline {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 32px;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    line-height: 1.8;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" style="max-width:100%;padding:80px 24px;">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="logo-mark">
+    <svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+      <rect width="72" height="72" rx="16" fill="#2D5A3D"/>
+      <circle cx="16" cy="56" r="4" fill="#E8F5E0" opacity="0.3"/>
+      <circle cx="28" cy="44" r="5.5" fill="#E8F5E0" opacity="0.5"/>
+      <circle cx="43" cy="30" r="7" fill="#E8F5E0" opacity="0.7"/>
+      <circle cx="58" cy="15" r="9" fill="#4CAF82"/>
+      <path d="M16 56 Q22 44 28 44 Q35.5 44 43 30 Q50.5 16 58 15"
+        stroke="#4CAF82" stroke-width="2" fill="none"
+        stroke-linecap="round" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <div class="hero-badge">
+    <span></span>
+    Now in beta
+  </div>
+
+  <h1 class="hero-title">
+    <span class="accent">Steady.</span>
+  </h1>
+
+  <p class="hero-tagline">Show up. Every day.</p>
+
+  <p class="hero-desc">
+    For the person who <strong>knows what they need to do</strong> — but keeps getting in their own way. Not another productivity system. Just a quiet daily companion that helps you show up for yourself.
+  </p>
+
+  <div class="hero-cta">
+    <a href="#install" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 16l-4-4h3V4h2v8h3l-4 4z"/>
+        <path d="M4 18h16v2H4z"/>
+      </svg>
+      Download for Android
+    </a>
+    <p class="install-note">Free · No account · Your data stays on your phone</p>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num">5</div>
+    <div class="stat-label">Core features</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Offline</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">0</div>
+    <div class="stat-label">Accounts needed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Customisable</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div style="padding: 80px 24px;">
+  <div class="problem fade-in">
+    <div class="problem-text">
+      <h2>You already know what you need to do.</h2>
+      <p>The problem isn't information. It's not motivation. It's not even discipline.</p>
+      <p>It's the <strong>gap between knowing and doing</strong> — that shows up every single day.</p>
+      <p>Steady was built for that gap.</p>
+    </div>
+    <div class="problem-list">
+      <div class="problem-item">
+        <span class="problem-icon">💭</span>
+        <div>Ideas and thoughts disappearing before you act on them</div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-icon">📅</span>
+        <div>Days slipping by without a sense of what you actually did</div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-icon">🎯</span>
+        <div>Big goals with no clear path from here to there</div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-icon">🔄</span>
+        <div>Starting strong, then losing momentum after a few weeks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <div class="section-label">What Steady does</div>
+  <h2 class="section-title">Everything you need.<br>Nothing you don't.</h2>
+  <p class="section-sub">Five focused tools. Each one designed around how your brain actually works.</p>
+
+  <div class="features-grid">
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">✅</div>
+      <h3 class="feature-title">Daily check-in</h3>
+      <p class="feature-desc">Your 2-3 non-negotiables. The things that — if you do them — make the day yours. Check them off. Track your score. See your streak grow.</p>
+      <span class="feature-tag">Today screen</span>
+    </div>
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">💡</div>
+      <h3 class="feature-title">Ideas board</h3>
+      <p class="feature-desc">Drop every thought here before it disappears. Business ideas, things to research, rabbit holes to explore. Park it. Nothing gets lost.</p>
+      <span class="feature-tag">Ideas screen</span>
+    </div>
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">📅</div>
+      <h3 class="feature-title">Weekly view</h3>
+      <p class="feature-desc">A monthly habit calendar that shows your patterns at a glance. Which days were you steady? Where did you slip? The data doesn't lie.</p>
+      <span class="feature-tag">Week screen</span>
+    </div>
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🗺️</div>
+      <h3 class="feature-title">Your path</h3>
+      <p class="feature-desc">Build your own roadmap. Phases, milestones, goals. Not a template someone else made — yours. Where you are going and how you will get there.</p>
+      <span class="feature-tag">Path screen</span>
+    </div>
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">⚓</div>
+      <h3 class="feature-title">Your anchors</h3>
+      <p class="feature-desc">The rules you write for yourself. Read them when things get hard. The reset button. The 25-minute rule. Whatever keeps you grounded.</p>
+      <span class="feature-tag">Anchors screen</span>
+    </div>
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">💸</div>
+      <h3 class="feature-title">Daily budget</h3>
+      <p class="feature-desc">Set a daily spending limit. Log expenses by category. Know where your money goes. Simple, fast, no bank connections needed.</p>
+      <span class="feature-tag">Today screen</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<div style="padding: 0 24px 80px;">
+  <div class="philosophy fade-in">
+    <div class="philosophy-grid"></div>
+    <h2>"Consistency beats intensity.<br>Systems beat <em>willpower</em>.<br>Showing up beats waiting for the right moment."</h2>
+    <div class="philosophy-items">
+      <div class="phil-item">
+        <div class="phil-num">🔥</div>
+        <div class="phil-label">Build streaks</div>
+      </div>
+      <div class="phil-item">
+        <div class="phil-num">🌱</div>
+        <div class="phil-label">Grow steadily</div>
+      </div>
+      <div class="phil-item">
+        <div class="phil-num">📈</div>
+        <div class="phil-label">Track progress</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW TO INSTALL -->
+<div style="padding: 0 24px 80px;" id="install">
+  <div class="install-section fade-in">
+    <div class="section-label">Get the app</div>
+    <h2 class="section-title">Install in 3 steps</h2>
+    <p style="font-size:14px;color:var(--stone);margin-bottom:8px;">Android only for now. iOS coming soon.</p>
+
+    <div class="install-steps">
+      <div class="install-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Download the APK file</h4>
+          <p>Tap the APK file sent to you on WhatsApp. It will download to your phone.</p>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Allow installation from unknown sources</h4>
+          <p>Android will ask permission to install apps outside the Play Store. Tap <code>Allow</code> — this is safe, I built it 😄</p>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Open Steady and set up your habits</h4>
+          <p>Enter your name. Set your 2-3 non-negotiables. That's it. The app will guide you from there.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px;padding:20px;background:var(--mist);border-radius:12px;font-size:13px;color:var(--grove);line-height:1.7;">
+      <strong>Your data never leaves your phone.</strong> Steady works 100% offline. No account. No cloud. No tracking. Everything you log stays on your device.
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="#2D5A3D"/>
+      <circle cx="7" cy="25" r="2" fill="#E8F5E0" opacity="0.3"/>
+      <circle cx="13" cy="19" r="2.5" fill="#E8F5E0" opacity="0.5"/>
+      <circle cx="20" cy="13" r="3" fill="#E8F5E0" opacity="0.7"/>
+      <circle cx="26" cy="7" r="4" fill="#4CAF82"/>
+      <path d="M7 25 Q10 19 13 19 Q16.5 19 20 13 Q23.5 7 26 7"
+        stroke="#4CAF82" stroke-width="1.2" fill="none"
+        stroke-linecap="round" opacity="0.7"/>
+    </svg>
+    <span class="footer-name">steady</span>
+  </div>
+  <p class="footer-tagline">Show up. Every day.</p>
+  <p class="footer-note">
+    Built with Flutter · Made in Mumbai · Version 1.0.0<br>
+    This is a beta release. Your feedback makes it better.
+  </p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => {
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>

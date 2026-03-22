@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steady — Show up. Every day.</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1B2D24; --grove: #2D5A3D; --leaf: #4CAF82;
+    --mist: #E8F5E0; --fog: #F5F7F2; --ember: #F4A824;
+    --stone: #6B7A6E; --pebble: #E2EAE4; --white: #ffffff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--fog); color:var(--forest); overflow-x:hidden; }
+
+  .hero {
+    background:var(--forest); min-height:100vh;
+    display:grid; grid-template-columns:1fr 1fr;
+    align-items:center; padding:80px 64px;
+    position:relative; overflow:hidden; gap:0;
+  }
+  @media(max-width:768px){ .hero{grid-template-columns:1fr;padding:80px 24px 48px;} .hero-phone-wrap{display:none;} }
+
+  .hero-grid {
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+    background-size:48px 48px; pointer-events:none;
+  }
+  .hero-glow {
+    position:absolute; width:500px; height:500px;
+    background:radial-gradient(circle,rgba(76,175,130,0.14) 0%,transparent 70%);
+    top:50%; right:10%; transform:translateY(-50%); pointer-events:none;
+  }
+  .hero-left { position:relative; z-index:2; }
+
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(76,175,130,0.12); border:1px solid rgba(76,175,130,0.25);
+    border-radius:20px; padding:6px 14px; font-size:11px; font-weight:600;
+    color:var(--leaf); letter-spacing:2px; text-transform:uppercase; margin-bottom:28px;
+    animation:fadeUp 0.7s ease both;
+  }
+  .badge-dot { width:6px; height:6px; background:var(--leaf); border-radius:50%; animation:pulse 2s ease infinite; }
+
+  .hero-title {
+    font-size:clamp(48px,5.5vw,76px); font-weight:800; letter-spacing:-3px;
+    line-height:0.95; color:var(--white); margin-bottom:20px;
+    animation:fadeUp 0.7s ease 0.1s both;
+  }
+  .hero-title .green { color:var(--leaf); }
+
+  .hero-sub {
+    font-family:'Lora',serif; font-size:clamp(16px,1.8vw,20px); font-style:italic;
+    color:rgba(255,255,255,0.55); line-height:1.65; margin-bottom:36px; max-width:480px;
+    animation:fadeUp 0.7s ease 0.2s both;
+  }
+  .hero-sub strong { color:rgba(255,255,255,0.85); font-style:normal; }
+
+  .hero-pills { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:40px; animation:fadeUp 0.7s ease 0.3s both; }
+  .pill {
+    display:flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px; padding:7px 14px; font-size:12px; color:rgba(255,255,255,0.6);
+  }
+  .pdot { width:5px; height:5px; border-radius:50%; }
+
+  .cta-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; animation:fadeUp 0.7s ease 0.4s both; }
+  .btn-dl {
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--leaf); color:var(--forest); font-size:14px; font-weight:700;
+    padding:15px 28px; border-radius:14px; text-decoration:none;
+    box-shadow:0 8px 28px rgba(76,175,130,0.35); transition:all 0.2s;
+  }
+  .btn-dl:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(76,175,130,0.45); }
+  .cta-note { font-size:12px; color:rgba(255,255,255,0.3); line-height:1.6; }
+
+  /* PHONE */
+  .hero-phone-wrap { position:relative; z-index:2; display:flex; justify-content:center; align-items:center; animation:fadeUp 0.7s ease 0.3s both; }
+  .phone-frame {
+    width:256px; background:#0D1A13; border-radius:36px; padding:10px;
+    box-shadow:0 40px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06), inset 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .phone-notch { width:76px; height:18px; background:#0D1A13; border-radius:0 0 10px 10px; margin:0 auto 6px; }
+  .phone-screen { background:var(--forest); border-radius:26px; overflow:hidden; }
+  .ps-header { background:var(--forest); padding:14px 14px 10px; }
+  .ps-toprow { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .ps-appname { font-size:13px; font-weight:700; color:var(--white); letter-spacing:-0.5px; }
+  .ps-avatar { width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:var(--white); }
+  .ps-greeting { font-size:14px; font-weight:700; color:var(--white); margin-bottom:2px; }
+  .ps-day { font-size:9px; color:rgba(255,255,255,0.4); margin-bottom:10px; }
+  .ps-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+  .ps-metric { background:rgba(255,255,255,0.07); border-radius:7px; padding:7px 5px; text-align:center; }
+  .ps-mn { font-size:15px; font-weight:800; color:var(--white); line-height:1; }
+  .ps-mn.g { color:var(--leaf); } .ps-mn.e { color:var(--ember); }
+  .ps-ml { font-size:7px; color:rgba(255,255,255,0.4); margin-top:2px; text-transform:uppercase; letter-spacing:0.5px; }
+  .ps-body { background:var(--fog); padding:12px; border-radius:18px 18px 26px 26px; }
+  .ps-sl { font-size:7px; font-weight:700; color:var(--stone); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:7px; }
+  .ps-habit { display:flex; align-items:center; gap:7px; background:var(--white); border-radius:7px; padding:7px 8px; margin-bottom:5px; }
+  .ps-ck { width:15px; height:15px; border-radius:50%; flex-shrink:0; border:1.5px solid var(--pebble); }
+  .ps-ck.done { background:var(--forest); border-color:var(--forest); display:flex; align-items:center; justify-content:center; }
+  .ps-ck.done::after { content:'✓'; font-size:7px; color:white; font-weight:700; }
+  .ps-ht { font-size:9px; color:var(--forest); font-weight:500; flex:1; line-height:1.3; }
+  .ps-ht.done { color:var(--stone); text-decoration:line-through; }
+  .ps-sc { background:var(--white); border-radius:7px; padding:9px; margin:8px 0; }
+  .ps-scr { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+  .ps-scl { font-size:8px; font-weight:600; color:var(--forest); }
+  .ps-scv { font-size:12px; font-weight:800; color:var(--forest); }
+  .ps-bb { height:4px; background:var(--pebble); border-radius:2px; overflow:hidden; }
+  .ps-bf { height:100%; background:var(--leaf); border-radius:2px; width:66%; }
+  .ps-sm { font-size:7px; color:var(--stone); font-style:italic; margin-top:4px; }
+  .ps-save { background:var(--forest); color:var(--white); border-radius:7px; padding:8px; text-align:center; font-size:9px; font-weight:700; margin-top:8px; }
+  .ps-nav { display:flex; background:var(--white); border-top:1px solid var(--pebble); padding:7px 4px 4px; border-radius:0 0 26px 26px; }
+  .ps-ni { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:7px; color:var(--stone); }
+  .ps-ni.active { color:var(--forest); }
+  .ps-nicon { width:26px; height:20px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .ps-ni.active .ps-nicon { background:var(--forest); }
+
+  /* STATS */
+  .stats-bar { background:var(--grove); padding:22px; display:flex; justify-content:center; gap:52px; flex-wrap:wrap; }
+  .stat { text-align:center; }
+  .stat-num { font-size:24px; font-weight:800; color:var(--white); letter-spacing:-1px; }
+  .stat-label { font-size:10px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:1.5px; margin-top:2px; }
+
+  /* SECTIONS */
+  .section { max-width:960px; margin:0 auto; padding:80px 24px; }
+  .sec-label { font-size:11px; font-weight:700; color:var(--leaf); letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .sec-label::before { content:''; width:24px; height:2px; background:var(--leaf); border-radius:1px; }
+  .sec-title { font-size:clamp(28px,4vw,44px); font-weight:800; letter-spacing:-1.5px; line-height:1.1; margin-bottom:16px; }
+  .sec-sub { font-size:15px; color:var(--stone); line-height:1.8; max-width:560px; }
+
+  /* WHAT IS */
+  .what-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start; }
+  @media(max-width:640px){ .what-grid{grid-template-columns:1fr;} }
+  .what-body { font-size:15px; color:var(--stone); line-height:1.85; margin-bottom:12px; }
+  .what-body strong { color:var(--forest); font-weight:600; }
+  .what-points { display:flex; flex-direction:column; gap:12px; }
+  .wp { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; background:var(--white); border-radius:12px; border-left:3px solid var(--leaf); }
+  .wp-icon { font-size:18px; flex-shrink:0; }
+  .wp-t { font-size:13px; color:var(--forest); font-weight:500; line-height:1.5; }
+  .wp-s { font-size:12px; color:var(--stone); margin-top:2px; }
+
+  /* FEATURES */
+  .feat-section { background:var(--forest); padding:80px 24px; position:relative; overflow:hidden; }
+  .feat-grid-bg { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; }
+  .feat-inner { max-width:960px; margin:0 auto; position:relative; }
+  .feat-head { text-align:center; margin-bottom:52px; }
+  .feat-head .fl { font-size:11px; font-weight:700; color:var(--leaf); letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+  .feat-head h2 { font-size:clamp(28px,4vw,44px); font-weight:800; letter-spacing:-1.5px; color:var(--white); line-height:1.1; }
+  .feat-head p { font-size:14px; color:rgba(255,255,255,0.4); margin-top:10px; }
+  .feat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:768px){ .feat-grid{grid-template-columns:1fr;} }
+  @media(min-width:769px) and (max-width:960px){ .feat-grid{grid-template-columns:1fr 1fr;} }
+  .feat-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:26px; transition:all 0.2s; position:relative; overflow:hidden; }
+  .feat-card:hover { background:rgba(255,255,255,0.08); border-color:rgba(76,175,130,0.3); transform:translateY(-3px); }
+  .feat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--leaf),transparent); opacity:0; transition:opacity 0.2s; }
+  .feat-card:hover::after { opacity:1; }
+  .feat-emoji { font-size:26px; margin-bottom:14px; display:block; }
+  .feat-title { font-size:16px; font-weight:700; color:var(--white); margin-bottom:8px; letter-spacing:-0.3px; }
+  .feat-desc { font-size:13px; color:rgba(255,255,255,0.45); line-height:1.7; }
+  .feat-tag { display:inline-block; margin-top:14px; font-size:10px; font-weight:600; color:var(--leaf); letter-spacing:1px; text-transform:uppercase; }
+
+  /* SCREENS */
+  .screens-row { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-top:48px; }
+  .sdemo { width:196px; background:var(--forest); border-radius:26px; padding:9px; box-shadow:0 20px 56px rgba(27,45,36,0.22); flex-shrink:0; }
+  .sdemo-inner { background:var(--fog); border-radius:20px; overflow:hidden; min-height:340px; }
+  .sdh { background:var(--forest); padding:12px; }
+  .sdh-t { font-size:13px; font-weight:700; color:var(--white); margin-bottom:3px; }
+  .sdh-s { font-size:8px; color:rgba(255,255,255,0.4); }
+  .sdb { padding:11px; }
+  .wg { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:10px; }
+  .wgl { font-size:7px; text-align:center; color:var(--stone); font-weight:600; padding:2px 0; }
+  .wgc { aspect-ratio:1; border-radius:4px; background:var(--fog); border:1px solid var(--pebble); display:flex; align-items:center; justify-content:center; font-size:7px; color:var(--stone); font-weight:600; }
+  .wgc.full { background:var(--forest); color:var(--white); border-color:var(--forest); }
+  .wgc.partial { background:#C8E6C9; color:var(--grove); border-color:#C8E6C9; }
+  .wgc.today { border:2px solid var(--leaf); color:var(--forest); font-weight:700; }
+  .idea-c { background:var(--white); border-radius:7px; padding:8px; margin-bottom:5px; }
+  .ic-t { font-size:9px; color:var(--forest); font-weight:500; margin-bottom:3px; line-height:1.4; }
+  .ic-m { font-size:7px; color:var(--stone); }
+  .ic-tag { display:inline-block; background:var(--mist); color:var(--grove); font-size:7px; font-weight:600; padding:2px 5px; border-radius:8px; margin-top:3px; }
+  .phase-c { background:var(--white); border-radius:7px; padding:9px; margin-bottom:5px; border-left:2.5px solid var(--leaf); }
+  .pc-t { font-size:10px; font-weight:700; color:var(--forest); margin-bottom:3px; }
+  .pc-s { font-size:8px; color:var(--stone); margin-bottom:5px; }
+  .pc-pb { height:3px; background:var(--pebble); border-radius:2px; overflow:hidden; }
+  .pc-pf { height:100%; background:var(--leaf); border-radius:2px; }
+  .screen-label { text-align:center; font-size:11px; font-weight:600; color:var(--stone); margin-top:10px; letter-spacing:0.5px; }
+
+  /* PHILOSOPHY */
+  .phil-section { padding:0 24px 80px; }
+  .phil-box { max-width:960px; margin:0 auto; background:var(--forest); border-radius:24px; padding:64px 48px; text-align:center; position:relative; overflow:hidden; }
+  @media(max-width:640px){ .phil-box{padding:48px 24px;} }
+  .phil-gbg { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px); background-size:32px 32px; pointer-events:none; }
+  .phil-q { font-family:'Lora',serif; font-size:clamp(19px,2.8vw,30px); font-style:italic; color:var(--white); line-height:1.55; margin-bottom:40px; position:relative; }
+  .phil-q em { color:var(--leaf); font-style:normal; font-weight:600; }
+  .phil-trio { display:flex; justify-content:center; gap:52px; flex-wrap:wrap; position:relative; }
+  .pt { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .pt-e { font-size:30px; }
+  .pt-l { font-size:10px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:1.5px; }
+
+  /* INSTALL */
+  .inst-section { max-width:720px; margin:0 auto; padding:0 24px 80px; }
+  .inst-box { background:var(--white); border-radius:24px; padding:48px; border:1px solid var(--pebble); }
+  @media(max-width:640px){ .inst-box{padding:32px 24px;} }
+  .inst-steps { margin-top:28px; }
+  .is { display:flex; gap:14px; align-items:flex-start; padding:16px 0; border-bottom:1px solid var(--fog); }
+  .is:last-child { border-bottom:none; }
+  .is-num { width:32px; height:32px; background:var(--forest); color:var(--white); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .is-t { font-size:14px; font-weight:700; margin-bottom:3px; }
+  .is-d { font-size:13px; color:var(--stone); line-height:1.6; }
+  .is-d code { background:var(--fog); padding:2px 6px; border-radius:4px; font-size:11px; color:var(--forest); font-family:monospace; }
+  .priv { margin-top:24px; padding:16px 18px; background:var(--mist); border-radius:12px; font-size:13px; color:var(--grove); line-height:1.7; }
+  .priv strong { color:var(--forest); }
+
+  footer { background:var(--forest); padding:52px 24px; text-align:center; }
+  .fl-row { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:10px; }
+  .fl-row svg { width:34px; height:34px; }
+  .fl-name { font-size:22px; font-weight:800; color:var(--white); letter-spacing:-1px; }
+  .fl-tag { font-family:'Lora',serif; font-style:italic; font-size:14px; color:rgba(255,255,255,0.3); margin-bottom:24px; }
+  .fl-note { font-size:12px; color:rgba(255,255,255,0.2); line-height:1.8; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  .fade-in { opacity:0; transform:translateY(24px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .fade-in.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-left">
+    <div class="hero-badge"><span class="badge-dot"></span> Beta · Android</div>
+    <h1 class="hero-title">Build habits.<br>Track your days.<br><span class="green">Stay steady.</span></h1>
+    <p class="hero-sub"><strong>Steady is a personal discipline app</strong> — for people who want to build better habits, capture ideas before they disappear, and actually follow through on their goals. One day at a time.</p>
+    <div class="hero-pills">
+      <div class="pill"><span class="pdot" style="background:var(--leaf)"></span>Daily habit tracker</div>
+      <div class="pill"><span class="pdot" style="background:var(--ember)"></span>Streak counter</div>
+      <div class="pill"><span class="pdot" style="background:#4CAF82"></span>Ideas board</div>
+      <div class="pill"><span class="pdot" style="background:rgba(255,255,255,0.4)"></span>100% offline</div>
+    </div>
+    <div class="cta-row">
+      <a href="#install" class="btn-dl">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 16l-4-4h3V4h2v8h3l-4 4z"/><path d="M4 18h16v2H4z"/></svg>
+        Download for Android
+      </a>
+      <div class="cta-note">Free · No account required<br>Your data stays on your phone</div>
+    </div>
+  </div>
+
+  <div class="hero-phone-wrap">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="ps-header">
+          <div class="ps-toprow"><div class="ps-appname">steady</div><div class="ps-avatar">U</div></div>
+          <div class="ps-greeting">Evening, Umakant.</div>
+          <div class="ps-day">Day 12 · keep going.</div>
+          <div class="ps-metrics">
+            <div class="ps-metric"><div class="ps-mn e">7</div><div class="ps-ml">streak</div></div>
+            <div class="ps-metric"><div class="ps-mn g">2/3</div><div class="ps-ml">today</div></div>
+            <div class="ps-metric"><div class="ps-mn">5/7</div><div class="ps-ml">this week</div></div>
+          </div>
+        </div>
+        <div class="ps-body">
+          <div class="ps-sl">Non-Negotiables</div>
+          <div class="ps-habit"><div class="ps-ck done"></div><div class="ps-ht done">Slept and woke on schedule</div></div>
+          <div class="ps-habit"><div class="ps-ck done"></div><div class="ps-ht done">Moved my body before 9am</div></div>
+          <div class="ps-habit"><div class="ps-ck"></div><div class="ps-ht">Showed up where work happens</div></div>
+          <div class="ps-sc">
+            <div class="ps-scr"><span class="ps-scl">Today's Score</span><span class="ps-scv">2/3</span></div>
+            <div class="ps-bb"><div class="ps-bf"></div></div>
+            <div class="ps-sm">Halfway. The hardest part is done.</div>
+          </div>
+          <div class="ps-save">Save today →</div>
+        </div>
+        <div class="ps-nav">
+          <div class="ps-ni active"><div class="ps-nicon">✓</div><span>Today</span></div>
+          <div class="ps-ni"><div class="ps-nicon">📅</div><span>Week</span></div>
+          <div class="ps-ni"><div class="ps-nicon">💡</div><span>Ideas</span></div>
+          <div class="ps-ni"><div class="ps-nicon">🗺</div><span>Path</span></div>
+          <div class="ps-ni"><div class="ps-nicon">⚓</div><span>Anchors</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">5</div><div class="stat-label">Screens</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Offline</div></div>
+  <div class="stat"><div class="stat-num">0</div><div class="stat-label">Accounts</div></div>
+  <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Customisable</div></div>
+</div>
+
+<div class="section fade-in">
+  <div class="what-grid">
+    <div>
+      <div class="sec-label">What is Steady?</div>
+      <h2 class="sec-title">A daily discipline app — built around your life.</h2>
+      <p class="what-body">Most habit apps give you a template and expect you to fit into it. <strong>Steady is different.</strong> You define your own non-negotiables — the 2–3 things that make a day a win. Your rules. Your goals. Your roadmap.</p>
+      <p class="what-body">Every day, you check in. Log what happened. See your progress over time. <strong>Simple. Honest. Yours.</strong></p>
+    </div>
+    <div class="what-points">
+      <div class="wp"><span class="wp-icon">✅</span><div><div class="wp-t">Set your own daily non-negotiables</div><div class="wp-s">2–3 habits you commit to every day. Fully customisable.</div></div></div>
+      <div class="wp"><span class="wp-icon">💡</span><div><div class="wp-t">Capture every idea before it disappears</div><div class="wp-s">Drop thoughts instantly. Organised by month. Always searchable.</div></div></div>
+      <div class="wp"><span class="wp-icon">📈</span><div><div class="wp-t">See your patterns week by week</div><div class="wp-s">A monthly calendar shows exactly which days you showed up.</div></div></div>
+      <div class="wp"><span class="wp-icon">🗺️</span><div><div class="wp-t">Build a roadmap for your goals</div><div class="wp-s">Phases, milestones, actions — structured your way.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="feat-section">
+  <div class="feat-grid-bg"></div>
+  <div class="feat-inner">
+    <div class="feat-head fade-in">
+      <div class="fl">Five screens. One purpose.</div>
+      <h2>Everything you need to show up consistently.</h2>
+      <p>Each screen does one thing well. No clutter. No overwhelm.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card fade-in"><span class="feat-emoji">✅</span><div class="feat-title">Today</div><p class="feat-desc">Your daily non-negotiables and brain protection habits. Check them off, see your score, save the day. One screen. One purpose.</p><span class="feat-tag">Today screen</span></div>
+      <div class="feat-card fade-in"><span class="feat-emoji">📅</span><div class="feat-title">Week</div><p class="feat-desc">A full monthly habit calendar. Each day colour-coded — steady, partial, or missed. Tap any day to see your note and mood.</p><span class="feat-tag">Week screen</span></div>
+      <div class="feat-card fade-in"><span class="feat-emoji">💡</span><div class="feat-title">Ideas</div><p class="feat-desc">Your personal brain dump. Drop any idea, thought, or thing to explore. Add photos and tags. Grouped by month. Nothing gets lost.</p><span class="feat-tag">Ideas screen</span></div>
+      <div class="feat-card fade-in"><span class="feat-emoji">🗺️</span><div class="feat-title">Path</div><p class="feat-desc">Build your personal roadmap. Create phases, add action steps, check off milestones as you complete them. Your goals, your structure.</p><span class="feat-tag">Path screen</span></div>
+      <div class="feat-card fade-in"><span class="feat-emoji">⚓</span><div class="feat-title">Anchors</div><p class="feat-desc">The rules you write for yourself. Read them when things get hard. Fully editable — your reset button, written in your own words.</p><span class="feat-tag">Anchors screen</span></div>
+      <div class="feat-card fade-in"><span class="feat-emoji">💸</span><div class="feat-title">Daily Budget</div><p class="feat-desc">Set a daily spending limit. Log expenses by category. Know exactly where your money goes. Fast, simple, no bank connections needed.</p><span class="feat-tag">Today screen</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section fade-in">
+  <div style="text-align:center;margin-bottom:8px">
+    <div class="sec-label" style="justify-content:center">App screens</div>
+    <h2 class="sec-title" style="text-align:center">See it in action.</h2>
+    <p class="sec-sub" style="margin:8px auto 0;text-align:center">Every screen is customisable to your life.</p>
+  </div>
+  <div class="screens-row">
+    <div>
+      <div class="sdemo">
+        <div class="sdemo-inner">
+          <div class="sdh"><div class="sdh-t">Your Week</div><div class="sdh-s">March 2026</div></div>
+          <div class="sdb">
+            <div class="wg">
+              <div class="wgl">M</div><div class="wgl">T</div><div class="wgl">W</div><div class="wgl">T</div><div class="wgl">F</div><div class="wgl">S</div><div class="wgl">S</div>
+              <div class="wgc"></div><div class="wgc"></div><div class="wgc"></div><div class="wgc"></div><div class="wgc"></div><div class="wgc full">1</div><div class="wgc full">2</div>
+              <div class="wgc full">3</div><div class="wgc full">4</div><div class="wgc partial">5</div><div class="wgc full">6</div><div class="wgc full">7</div><div class="wgc partial">8</div><div class="wgc full">9</div>
+              <div class="wgc full">10</div><div class="wgc full">11</div><div class="wgc full">12</div><div class="wgc partial">13</div><div class="wgc full">14</div><div class="wgc full">15</div><div class="wgc full">16</div>
+              <div class="wgc full">17</div><div class="wgc partial">18</div><div class="wgc full">19</div><div class="wgc full">20</div><div class="wgc full">21</div><div class="wgc today">22</div><div class="wgc"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:3px;font-size:7px;color:var(--stone)"><div style="width:8px;height:8px;border-radius:2px;background:var(--forest)"></div>Steady</div>
+              <div style="display:flex;align-items:center;gap:3px;font-size:7px;color:var(--stone)"><div style="width:8px;height:8px;border-radius:2px;background:#C8E6C9"></div>Partial</div>
+              <div style="display:flex;align-items:center;gap:3px;font-size:7px;color:var(--stone)"><div style="width:8px;height:8px;border-radius:2px;border:1.5px solid var(--leaf)"></div>Today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-label">Week screen</div>
+    </div>
+    <div>
+      <div class="sdemo">
+        <div class="sdemo-inner">
+          <div class="sdh"><div class="sdh-t">Ideas</div><div class="sdh-s">Drop every idea. Nothing gets lost.</div></div>
+          <div class="sdb">
+            <div style="font-size:7px;color:var(--stone);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-weight:700">March 2026 · 3 ideas</div>
+            <div class="idea-c"><div class="ic-t">Build a SaaS for construction project tracking</div><div class="ic-m">Mar 22 · 2:14 PM</div><div class="ic-tag">#business</div></div>
+            <div class="idea-c"><div class="ic-t">Read about Iran's economy — currency, oil</div><div class="ic-m">Mar 21 · 9:30 AM</div><div class="ic-tag">#research</div></div>
+            <div class="idea-c"><div class="ic-t">Dog training — positive reinforcement</div><div class="ic-m">Mar 20 · 11:15 PM</div><div class="ic-tag">#learning</div></div>
+            <div style="margin-top:8px;background:var(--forest);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:var(--white);font-weight:600">+ Drop idea</div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-label">Ideas screen</div>
+    </div>
+    <div>
+      <div class="sdemo">
+        <div class="sdemo-inner">
+          <div class="sdh"><div class="sdh-t">Your Path</div><div class="sdh-s">Where you're going.</div></div>
+          <div class="sdb">
+            <div class="phase-c"><div class="pc-t">🌱 Roots · Months 1–3</div><div class="pc-s">Build the foundation. Show up.</div><div style="font-size:7px;color:var(--stone);margin-bottom:4px">2/4 milestones</div><div class="pc-pb"><div class="pc-pf" style="width:50%"></div></div></div>
+            <div class="phase-c" style="border-left-color:var(--ember);opacity:0.65"><div class="pc-t">🌿 Growth · Months 4–9</div><div class="pc-s">One thing gets momentum.</div><div style="font-size:7px;color:var(--stone);margin-bottom:4px">0/4 milestones</div><div class="pc-pb"><div class="pc-pf" style="width:0%;background:var(--ember)"></div></div></div>
+            <div class="phase-c" style="border-left-color:var(--stone);opacity:0.4"><div class="pc-t">🌸 Bloom · Months 10–24</div><div class="pc-s">You become the person.</div><div style="font-size:7px;color:var(--stone);margin-bottom:4px">0/4 milestones</div><div class="pc-pb"><div class="pc-pf" style="width:0%"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-label">Path screen</div>
+    </div>
+  </div>
+</div>
+
+<div class="phil-section fade-in">
+  <div class="phil-box">
+    <div class="phil-gbg"></div>
+    <p class="phil-q">"Discipline built on willpower alone always fails.<br><em>Systems win.</em> Showing up — even imperfectly —<br>beats waiting for the perfect moment."</p>
+    <div class="phil-trio">
+      <div class="pt"><div class="pt-e">🔥</div><div class="pt-l">Build streaks</div></div>
+      <div class="pt"><div class="pt-e">🌱</div><div class="pt-l">Grow steadily</div></div>
+      <div class="pt"><div class="pt-e">📈</div><div class="pt-l">See progress</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="inst-section fade-in" id="install">
+  <div class="inst-box">
+    <div class="sec-label">Get started</div>
+    <h2 class="sec-title">Install in 3 steps.</h2>
+    <p style="font-size:14px;color:var(--stone)">Android only for now. iOS coming soon.</p>
+    <div class="inst-steps">
+      <div class="is"><div class="is-num">1</div><div><div class="is-t">Download the APK file</div><div class="is-d">Tap the APK file sent on WhatsApp. It downloads to your phone in seconds.</div></div></div>
+      <div class="is"><div class="is-num">2</div><div><div class="is-t">Allow installation</div><div class="is-d">Android will ask to allow apps from outside the Play Store. Tap <code>Allow</code> — it's safe, I built it 😄</div></div></div>
+      <div class="is"><div class="is-num">3</div><div><div class="is-t">Set up your habits</div><div class="is-d">Enter your name. Add your 2–3 non-negotiables. The app guides you from there. Takes 2 minutes.</div></div></div>
+    </div>
+    <div class="priv"><strong>Your data never leaves your phone.</strong> Steady works 100% offline. No account, no cloud sync, no tracking. Everything is stored locally on your device only.</div>
+  </div>
+</div>
+
+<footer>
+  <div class="fl-row">
+    <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#2D5A3D"/><circle cx="8" cy="28" r="2.5" fill="#E8F5E0" opacity="0.3"/><circle cx="14" cy="22" r="3" fill="#E8F5E0" opacity="0.5"/><circle cx="22" cy="14" r="4" fill="#E8F5E0" opacity="0.7"/><circle cx="29" cy="7" r="5" fill="#4CAF82"/><path d="M8 28 Q11 22 14 22 Q18 22 22 14 Q26 6 29 7" stroke="#4CAF82" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/></svg>
+    <span class="fl-name">steady</span>
+  </div>
+  <p class="fl-tag">Show up. Every day.</p>
+  <p class="fl-note">Built with Flutter · Made in Mumbai · Version 1.0.0 Beta<br>This is an early release. Your honest feedback makes it better.</p>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, {threshold:0.08});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
